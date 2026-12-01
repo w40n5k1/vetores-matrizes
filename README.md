@@ -30,8 +30,8 @@ funciona sem internet.
   *v*ᵧ|*y*⟩ postos um depois do outro, e |*v*⟩. Arrastar no plano escolhe |*v*⟩ em passos de 0,1; perto de um
   valor inteiro a ponta da seta se prende a ele. Com o foco no plano, as setas do teclado movem a ponta.
 - **O vetor |*u*⟩ = *A*|*v*⟩** (painel da direita): o mesmo desenho, com as colunas *A*|*x*⟩ e *A*|*y*⟩ no lugar
-  dos vetores de base. As linhas finas mostram para onde *A* leva as linhas da grade do outro plano; a seta
-  tracejada repete |*v*⟩, para comparação. Sob o plano, os comprimentos de |*v*⟩ e de |*u*⟩ e o ângulo de |*v*⟩
+  dos vetores de base. As linhas finas mostram para onde *A* leva as linhas da grade do outro plano. Com a
+  opção «repetir |*v*⟩», que abre desligada, uma seta tracejada repete |*v*⟩ neste plano, para comparação. Sob o plano, os comprimentos de |*v*⟩ e de |*u*⟩ e o ângulo de |*v*⟩
   até |*u*⟩ (positivo no sentido anti-horário); quando |*u*⟩ está na reta de |*v*⟩, aparece também o número *c*
   tal que |*u*⟩ = *c*|*v*⟩.
 

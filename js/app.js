@@ -57,7 +57,7 @@
     params: {},                             // values of the parameters of that entry, by id
     half: SCALE,
     grid: true,                             // draw where A takes the grid lines
-    ghost: true,                            // repeat |v> in the plane of |u>
+    ghost: false,                           // repeat |v> in the plane of |u> (off when the page opens)
     eigen: false,                           // show the eigenvectors
     frame: null,                            // {phi, l1, l2} of the symmetric matrix `frameOf` (see Matriz.decompose)
     frameOf: null,
