@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- By Bruno Mota - METAbio -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matrizes e Vetores no plano</title>
+<meta name="description" content="Uma matriz 2 por 2 agindo sobre um vetor do plano: cada coeficiente do vetor multiplica a coluna correspondente da matriz.">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="cabecalho">
+  <div>
+    <h1>Matrizes e Vetores no plano</h1>
+    <p>Como uma matriz <span class="m">A</span> leva <span class="m">\ket{v}</span> em <span class="m">\ket{u} = A\ket{v}</span>: cada coeficiente de <span class="m">\ket{v}</span> multiplica uma coluna de <span class="m">A</span></p>
+  </div>
+</header>
+
+<main>
+  <div class="topo">
+
+    <aside class="painel controles" aria-label="Matriz, vetor e fórmulas">
+      <div id="controles">
+        <fieldset>
+          <legend><span class="m">A\ket{v} = \ket{u}</span></legend>
+          <div class="equacao" id="equacao" role="group" aria-label="Coeficientes da matriz A, do vetor v e do vetor u">
+            <span class="cabeca k-ax serie-1 m">A\ket{x}</span>
+            <span class="cabeca k-ay serie-2 m">A\ket{y}</span>
+            <span class="cabeca k-v m">\ket{v}</span>
+            <span class="cabeca k-u serie-3 m">\ket{u}</span>
+            <i class="colchete esquerdo b1"></i><i class="colchete direito b2"></i>
+            <i class="colchete esquerdo b3"></i><i class="colchete direito b4"></i>
+            <span class="igual m">=</span>
+            <i class="colchete esquerdo b5"></i><i class="colchete direito b6"></i>
+            <output class="quadro u k-u l1" id="ux" aria-label="Coeficiente de x em u"></output>
+            <output class="quadro u k-u l2" id="uy" aria-label="Coeficiente de y em u"></output>
+            <span class="de-linha l1 m">\ket{x}</span>
+            <span class="de-linha l2 m">\ket{y}</span>
+          </div>
+          <label class="exemplos">Matriz:
+            <select id="exemplos"></select>
+          </label>
+          <div id="parametros"></div>
+          <label class="opcao"><input type="checkbox" id="autovetores"> mostrar os autovetores de <span class="m">A</span></label>
+          <button type="button" id="reaplicar">usar <span class="m">\ket{u}</span> como novo <span class="m">\ket{v}</span></button>
+          <p class="dica">Em cada quadro de <span class="m">A</span> e de <span class="m">\ket{v}</span> pode-se digitar um número ou arrastar a pequena barra, para cima ou para baixo, para variá-lo aos poucos. Cada coluna guarda os coeficientes do vetor escrito sobre ela; cada linha, os do vetor de base escrito ao lado.</p>
+        </fieldset>
+      </div>
+
+      <div class="formulas">
+        <h2>O vetor na base</h2>
+        <div class="formula" id="vetor"></div>
+        <h2>O que a matriz faz com a base</h2>
+        <div class="formula" id="colunaX"></div>
+        <div class="formula" id="colunaY"></div>
+        <h2>O resultado, termo a termo</h2>
+        <div class="formula" id="resultado"></div>
+        <div id="secaoAuto" hidden>
+          <h2>Autovetores e autovalores</h2>
+          <div class="formula menor" id="autoRegra"></div>
+          <div class="formula menor" id="autoPares"></div>
+          <p class="dica" id="autoNota"></p>
+        </div>
+      </div>
+    </aside>
+
+    <section class="painel plano" aria-label="Plano do vetor v">
+      <div class="titulo">
+        <h2>O vetor <span class="m">\ket{v}</span></h2>
+        <div class="escala">escala
+          <div class="alternancia" id="escala" role="radiogroup" aria-label="Meia largura dos dois planos"></div>
+        </div>
+      </div>
+      <canvas id="entrada" role="img" tabindex="0"></canvas>
+      <ul class="legenda">
+        <li><i class="amostra serie-1"></i><i class="amostra serie-2"></i><span>vetores de base <span class="m">\ket{x}</span> e <span class="m">\ket{y}</span></span></li>
+        <li><i class="linha serie-1"></i><span class="m">v_x\ket{x}</span></li>
+        <li><i class="linha serie-2"></i><span class="m">v_y\ket{y}</span></li>
+        <li><i class="linha grossa tinta"></i><span class="m">\ket{v}</span></li>
+        <li class="comAuto"><i class="linha grossa auto"></i><span>autovetores <span class="m">\ket{e_i}</span>, de comprimento 1</span></li>
+        <li class="comReta"><i class="linha fina tracejada tinta-2"></i><span class="textoReta"></span></li>
+      </ul>
+      <p class="dica">Arraste no plano para escolher <span class="m">\ket{v}</span>; perto de um valor inteiro, a ponta da seta se prende a ele. Com o plano em foco, as setas do teclado movem a ponta em passos de 0,1 (com Shift, em passos de 1).</p>
+    </section>
+
+    <section class="painel plano" aria-label="Plano do vetor u">
+      <div class="titulo">
+        <h2>O vetor <span class="m">\ket{u} = A\ket{v}</span></h2>
+        <div class="opcoes">
+          <label class="opcao"><input type="checkbox" id="grade" checked> grade levada por <span class="m">A</span></label>
+          <label class="opcao"><input type="checkbox" id="fantasma" checked> repetir <span class="m">\ket{v}</span></label>
+        </div>
+      </div>
+      <canvas id="saida" role="img"></canvas>
+      <ul class="legenda">
+        <li><i class="amostra serie-1"></i><i class="amostra serie-2"></i><span>colunas <span class="m">A\ket{x}</span> e <span class="m">A\ket{y}</span></span></li>
+        <li><i class="linha serie-1"></i><span class="m">v_x\,A\ket{x}</span></li>
+        <li><i class="linha serie-2"></i><span class="m">v_y\,A\ket{y}</span></li>
+        <li><i class="linha grossa serie-3"></i><span class="m">\ket{u}</span></li>
+        <li class="comAuto"><i class="linha grossa auto"></i><span class="m">A\ket{e_i} = \lambda_i\ket{e_i}</span></li>
+        <li id="legFantasma"><i class="linha tracejada tinta-3"></i><span class="m">\ket{v}</span></li>
+        <li id="legGrade"><i class="linha fina tinta-3"></i>para onde vão as linhas da grade</li>
+        <li class="comReta"><i class="linha fina tracejada tinta-2"></i><span class="textoReta"></span></li>
+      </ul>
+      <ul class="medidas">
+        <li>comprimento de <span class="m">\ket{v}</span>: <output id="comprimentoV"></output></li>
+        <li>comprimento de <span class="m">\ket{u}</span>: <output id="comprimentoU"></output></li>
+        <li>ângulo de <span class="m">\ket{v}</span> até <span class="m">\ket{u}</span>: <output id="angulo"></output></li>
+        <li class="mesma-reta" id="mesmaReta" hidden><span id="fator"></span>: <span class="m">\ket{u}</span> está na reta de <span class="m">\ket{v}</span></li>
+      </ul>
+      <p class="dica" id="fora" hidden>Há setas que saem do desenho: aumente a escala.</p>
+    </section>
+
+  </div>
+
+  <details class="painel dobra">
+    <summary>O que a página mostra</summary>
+    <div class="texto">
+      <p>As setas <span class="m">\ket{x}</span> e <span class="m">\ket{y}</span>, de comprimento 1 ao longo dos dois eixos, formam uma base do plano: toda seta que parte da origem se escreve, de um único modo, como</p>
+      <div class="m">\ket{v} = v_x\,\ket{x} + v_y\,\ket{y}.</div>
+      <p>No plano de <span class="m">\ket{v}</span>, a seta preta é o resultado de andar <span class="m">v_x</span> vezes <span class="m">\ket{x}</span> e depois <span class="m">v_y</span> vezes <span class="m">\ket{y}</span>.</p>
+      <p>A matriz <span class="m">A</span> é definida pelo que faz com os dois vetores de base:</p>
+      <div class="m">A\ket{x} = A_{xx}\,\ket{x} + A_{yx}\,\ket{y}, \qquad A\ket{y} = A_{xy}\,\ket{x} + A_{yy}\,\ket{y}.</div>
+      <p>Os coeficientes de <span class="m">A\ket{x}</span> formam a primeira coluna da tabela, e os de <span class="m">A\ket{y}</span>, a segunda:</p>
+      <div class="m">A = \begin{pmatrix} A_{xx} &amp; A_{xy} \\ A_{yx} &amp; A_{yy} \end{pmatrix}.</div>
+      <p>A ação de <span class="m">A</span> é linear: <span class="m">A\bigl(a\ket{v} + b\ket{w}\bigr) = a\,A\ket{v} + b\,A\ket{w}</span> para quaisquer vetores <span class="m">\ket{v}</span>, <span class="m">\ket{w}</span> e números <span class="m">a</span>, <span class="m">b</span>. Por isso basta conhecer as duas colunas:</p>
+      <div class="m">\ket{u} = A\ket{v} = v_x\,A\ket{x} + v_y\,A\ket{y}.</div>
+      <p>Cada coeficiente de <span class="m">\ket{v}</span> multiplica a coluna correspondente de <span class="m">A</span>. No plano de <span class="m">\ket{u}</span>, a seta verde é o resultado de andar <span class="m">v_x</span> vezes <span class="m">A\ket{x}</span> e depois <span class="m">v_y</span> vezes <span class="m">A\ket{y}</span>: os mesmos coeficientes do outro plano, com as colunas de <span class="m">A</span> no lugar dos vetores de base. Com a opção «grade levada por <span class="m">A</span>», as linhas finas mostram para onde <span class="m">A</span> leva as linhas da grade do plano de <span class="m">\ket{v}</span>. Os dois planos têm a mesma escala. O ângulo de <span class="m">\ket{v}</span> até <span class="m">\ket{u}</span> é positivo no sentido anti-horário.</p>
+      <p>O botão sob a equação põe <span class="m">\ket{u}</span> no lugar de <span class="m">\ket{v}</span>: serve para aplicar a mesma matriz outra vez, ou para aplicar duas matrizes em sequência, trocando de matriz entre uma aplicação e a outra.</p>
+      <p>Com a opção «mostrar os autovetores de <span class="m">A</span>», aparecem os vetores que a matriz mantém na própria reta: os autovetores <span class="m">\ket{e_i}</span>, de comprimento 1, no plano de <span class="m">\ket{v}</span>, e as suas imagens <span class="m">A\ket{e_i} = \lambda_i\ket{e_i}</span> no plano de <span class="m">\ket{u}</span>; o número <span class="m">\lambda_i</span> é o autovalor. Nem toda matriz tem autovetores com autovalores reais. Quando a matriz é auto-adjunta (<span class="m">A_{xy} = A_{yx}</span>), os dois autovetores são perpendiculares e podem ser arrastados pela ponta: no plano de <span class="m">\ket{v}</span> eles giram juntos, e no plano de <span class="m">\ket{u}</span> cada autovalor aumenta ou diminui sem que a direção mude. A matriz acompanha.</p>
+      <p class="dica">Os números mostrados são arredondados para três casas decimais; as contas são feitas com os valores sem arredondamento.</p>
+    </div>
+  </details>
+</main>
+
+<footer class="rodape">
+  <p>Bruno Mota · <a href="https://metabio.netlify.app/">metaBIO</a>, Instituto de Física, UFRJ.</p>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/matriz.js"></script>
+<script src="js/formulas.js"></script>
+<script src="js/controles.js"></script>
+<script src="js/quadros.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

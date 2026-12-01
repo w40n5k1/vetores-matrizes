@@ -1,0 +1,247 @@
+/* By Bruno Mota - METAbio */
+/*
+ * Style of the page: that of the Osciladores page, with what this page does not use left out, and the equation
+ * A|v> = |u> with its boxes added.
+ * Every color is a custom property defined at the top, once for the light theme and once for the dark one;
+ * the plots (js/graficos.js) and the formulas (js/app.js) read the same properties, so a change here reaches
+ * them too.
+ * Layout: one row of three panels (the equation and the formulas; the plane of |v>; the plane of |u>), and a
+ * panel of text under it.
+ */
+
+:root {
+  --fundo: #f4f3ef;        /* page */
+  --painel: #fcfcfb;       /* panels and plot surface */
+  --tinta: #0b0b0b;        /* text; the vector |v> */
+  --tinta-2: #52514e;      /* secondary text, axis labels */
+  --tinta-3: #8a8983;      /* hints; |v> repeated in the plane of |u>; where the grid lines go */
+  --borda: #dcdad4;        /* borders */
+  --grade: #ecebe6;        /* grid lines */
+  --eixo: #b9b7b0;         /* plot frame and the two axes */
+  --trilho: #e2e0da;       /* slider bar */
+  --serie-1: #2a78d6;      /* what belongs to |x>: the basis vector, the first column of A, the first term */
+  --serie-2: #eb6834;      /* what belongs to |y>: the basis vector, the second column of A, the second term */
+  --serie-3: #1baf7a;      /* the result |u> */
+  --auto: #c0399f;         /* eigenvectors */
+  --erro: #e34948;         /* a field whose text is not a number */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fundo: #121211; --painel: #1a1a19; --tinta: #f0efec; --tinta-2: #c3c2b7; --tinta-3: #8b8a82;
+    --borda: #34332f; --grade: #262624; --eixo: #55544e; --trilho: #34332f;
+    --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #199e70; --auto: #d862b8; --erro: #e66767;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fundo: #121211; --painel: #1a1a19; --tinta: #f0efec; --tinta-2: #c3c2b7; --tinta-3: #8b8a82;
+  --borda: #34332f; --grade: #262624; --eixo: #55544e; --trilho: #34332f;
+  --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #199e70; --auto: #d862b8; --erro: #e66767;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding-block: 14px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+[hidden] { display: none !important; }
+h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+p { margin: 0; }
+a { color: var(--serie-1); }
+.dica { color: var(--tinta-2); font-size: 12.5px; }
+
+.cabecalho, main, .rodape { max-width: 1500px; margin-inline: auto; }
+.cabecalho { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 12px; }
+.cabecalho p { color: var(--tinta-2); font-size: 13px; }
+select, button {
+  font: inherit; color: var(--tinta); background: var(--painel);
+  border: 1px solid var(--borda); border-radius: 6px; padding: 5px 10px;
+}
+select { max-width: 100%; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--tinta-3); }
+button:disabled { cursor: default; color: var(--tinta-3); }
+button:disabled:hover { border-color: var(--borda); }
+:focus-visible { outline: 2px solid var(--serie-1); outline-offset: 2px; }
+
+main { display: grid; gap: 12px; }
+.painel { background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+
+/* The row of panels: matrix, vector and formulas; the plane of |v>; the plane of |u>. */
+.topo { display: grid; gap: 12px; grid-template-columns: 380px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.plano { display: flex; flex-direction: column; gap: 6px; }
+canvas { display: block; width: 100%; height: 300px; }
+.plano canvas { flex: none; height: clamp(340px, calc(100vh - 250px), 520px); border-radius: 6px; }     /* set by the window alone: the planes do not move when the texts under them change */
+#entrada { cursor: crosshair; touch-action: none; }
+#saida.movel { touch-action: none; }                                 /* while the eigenvalues can be dragged there */
+#controles .opcao { margin: 2px 0 4px; }
+.titulo { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; min-height: 28px; }
+.titulo h2 { margin: 0; }
+.titulo .katex { font-size: 1.1em; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.opcao { display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--tinta-2); font-size: 12.5px; white-space: nowrap; }
+input[type="checkbox"] { accent-color: var(--serie-1); margin: 0; }
+.alternancia { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--borda); border-radius: 8px; }
+.alternancia button { flex: 1 1 auto; border: 0; border-radius: 6px; padding: 1px 8px; background: transparent; color: var(--tinta-2); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.alternancia button[aria-checked="true"] { background: var(--tinta); color: var(--painel); }
+.escala { display: flex; align-items: center; gap: 6px; color: var(--tinta-2); font-size: 12.5px; }
+
+/* Legends. */
+.legenda { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0; padding: 0; list-style: none; color: var(--tinta-2); font-size: 12.5px; }
+.legenda li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.linha { display: inline-block; width: 20px; height: 0; border-top: 2px solid currentColor; }
+.linha.grossa { border-top-width: 3px; }
+.linha.fina { border-top-width: 1px; }
+.linha.tracejada { border-top-style: dashed; }
+.linha.pontilhada { border-top-style: dotted; }
+.serie-1 { color: var(--serie-1); } .serie-2 { color: var(--serie-2); } .serie-3 { color: var(--serie-3); }
+.tinta { color: var(--tinta); } .tinta-2 { color: var(--tinta-2); } .tinta-3 { color: var(--tinta-3); } .auto { color: var(--auto); }
+.amostra { display: inline-block; width: 18px; height: 6px; border-radius: 2px; background: currentColor; opacity: 0.4; }
+.legenda .katex { font-size: 1.05em; }
+
+/* Lengths, angle, and the factor when |u> is on the line of |v>. */
+.medidas { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 2px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--borda); font-size: 12.5px; color: var(--tinta-2); }
+.medidas li { white-space: nowrap; }
+.medidas output { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.medidas .katex { font-size: 1.05em; }
+.medidas .mesma-reta { color: var(--tinta); }
+
+/* Controls: label, value, and a bar with marks under the slider. */
+#controles { display: flex; flex-direction: column; gap: 10px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 4px; color: var(--tinta-2); font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+legend .katex { font-size: 1.15em; text-transform: none; letter-spacing: 0; }
+.controle { padding-bottom: 1px; }
+.rotulo { display: flex; align-items: baseline; gap: 7px; line-height: 1.25; }
+.rotulo .simbolo { min-width: 20px; }
+.rotulo .nome { color: var(--tinta-2); font-size: 12.5px; }
+.rotulo .valor { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13px; }
+.barra { position: relative; height: 25px; --botao: 16px; }
+.trilho, .marcas { position: absolute; left: calc(var(--botao) / 2); right: calc(var(--botao) / 2); }
+.trilho { bottom: 5px; height: 6px; border-radius: 3px; background: var(--trilho); overflow: hidden; }
+.segmento { position: absolute; top: 0; bottom: 0; }
+.marcas { top: 0; bottom: 0; pointer-events: none; }
+.marca { position: absolute; bottom: 1px; width: 2px; height: 13px; margin-left: -1px; background: var(--tinta); }
+.marca.fina { width: 1px; margin-left: -0.5px; background: var(--tinta-3); }
+.marca span {
+  position: absolute; bottom: 13px; left: 50%; transform: translateX(-50%);
+  font-style: normal; font-size: 10.5px; line-height: 1; white-space: nowrap; color: var(--tinta-2);
+  padding: 1px 3px; cursor: pointer; pointer-events: auto;
+}
+.marca span:hover { color: var(--tinta); text-decoration: underline; }
+.marca.esquerda span { left: -3px; transform: none; }
+.marca.direita span { left: auto; right: -3px; transform: none; }
+.barra input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  position: absolute; left: 0; bottom: 0; width: 100%; height: var(--botao); margin: 0; padding: 0;
+  background: transparent; cursor: pointer;
+}
+.barra input[type="range"]::-webkit-slider-runnable-track { height: var(--botao); background: transparent; }
+.barra input[type="range"]::-moz-range-track { height: var(--botao); background: transparent; }
+.barra input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: var(--botao); height: var(--botao); border-radius: 50%;
+  background: var(--painel); border: 2px solid var(--tinta); box-shadow: 0 0 0 2px var(--painel);
+}
+.barra input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--painel); border: 2px solid var(--tinta); box-shadow: 0 0 0 2px var(--painel);
+}
+
+/* The equation A|v> = |u> at the top: the table of A, the column of |v>, the column of |u>, each between
+   brackets.  Over each column, the vector whose coefficients it holds; beside each row, the basis vector those
+   coefficients multiply.  A box (js/quadros.js) holds a field and, at its right edge, a small vertical bar.
+   Colors: what belongs to |x> (the first column of A, and vx, which multiplies it) in --serie-1; what belongs to
+   |y> in --serie-2; |u> in --serie-3. */
+.equacao {
+  display: grid; align-items: center; gap: 5px 4px; margin: 2px 0 8px;
+  grid-template-columns: 6px minmax(0, 1.15fr) minmax(0, 1.15fr) 6px 6px minmax(0, 0.9fr) 6px auto 6px minmax(0, 0.95fr) 6px auto;
+}
+.equacao .cabeca { grid-row: 1; text-align: center; line-height: 1.1; }
+.equacao .k-ax { grid-column: 2; } .equacao .k-ay { grid-column: 3; } .equacao .k-v { grid-column: 6; } .equacao .k-u { grid-column: 10; }
+.equacao .l1 { grid-row: 2; } .equacao .l2 { grid-row: 3; }
+.equacao .colchete { grid-row: 2 / 4; align-self: stretch; margin-block: -3px; border: 1.5px solid var(--tinta); }
+.equacao .colchete.esquerdo { border-right: 0; border-radius: 3px 0 0 3px; }
+.equacao .colchete.direito { border-left: 0; border-radius: 0 3px 3px 0; }
+.equacao .b1 { grid-column: 1; } .equacao .b2 { grid-column: 4; } .equacao .b3 { grid-column: 5; }
+.equacao .b4 { grid-column: 7; } .equacao .b5 { grid-column: 9; } .equacao .b6 { grid-column: 11; }
+.equacao .igual { grid-column: 8; grid-row: 2 / 4; padding-inline: 1px; }
+.equacao .de-linha { grid-column: 12; color: var(--tinta-2); }
+.equacao .katex { font-size: 1.08em; }
+
+.quadro {
+  --cor: var(--tinta-3);
+  display: flex; align-items: stretch; min-width: 0; height: 32px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--cor) 60%, var(--borda)); background: color-mix(in srgb, var(--cor) 9%, var(--painel));
+  font-variant-numeric: tabular-nums; font-size: 14px;
+}
+.quadro.longo { font-size: 12.5px; } .quadro.muito-longo { font-size: 11.5px; }     /* numbers of five, and of six or more, characters */
+.quadro.x { --cor: var(--serie-1); } .quadro.y { --cor: var(--serie-2); } .quadro.u { --cor: var(--serie-3); }
+.quadro input {
+  flex: 1 1 auto; width: 100%; min-width: 0; padding: 0 0 0 3px; border: 0; border-radius: 6px 0 0 6px; background: transparent;
+  text-align: center; font: inherit; color: var(--tinta);
+}
+.quadro:focus-within { outline: 2px solid var(--serie-1); outline-offset: 2px; }
+.quadro input:focus-visible { outline: 0; }
+.quadro:has(input[aria-invalid="true"]) { border-color: var(--erro); outline-color: var(--erro); }
+output.quadro { align-items: center; justify-content: center; padding-inline: 2px; overflow: hidden; }
+/* The bar: a thin track with a mark, in a strip wide enough to be taken by a finger. */
+.haste { position: relative; flex: none; width: 12px; margin-block: 3px; cursor: ns-resize; touch-action: none; }
+.haste::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--cor) 45%, var(--borda)); }
+.haste b { position: absolute; left: 1px; width: 8px; height: 5px; border-radius: 2px; background: var(--cor); }
+.quadro.arrastando .haste b, .haste:hover b { left: 0; width: 10px; }
+
+/* The menu of matrices, with its name before it, written like the titles of the groups. */
+.exemplos { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--tinta-2); font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+#exemplos { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#parametros:empty { display: none; }
+#parametros { margin-top: 2px; }
+#reaplicar { width: 100%; margin: 4px 0 6px; }
+#reaplicar .katex { font-size: 1.05em; }
+
+/* Vector, columns and result, under the controls. */
+.formulas { min-width: 0; display: flex; flex-direction: column; gap: 5px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borda); }
+.formulas h2 { margin-bottom: 0; }
+.formulas h2:not(:first-child) { margin-top: 8px; }
+.formula { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.formula .katex-display { margin: 0; text-align: left; }
+.formula .katex-display > .katex { text-align: left; }
+.formula .katex { font-size: 1.12em; }
+.formula.menor .katex { font-size: 1.02em; }
+.formula.menor { color: var(--tinta-2); }
+.formula:empty { display: none; }
+
+/* The text under the plots: closed until its title is clicked. */
+.dobra > summary { cursor: pointer; font-size: 14px; font-weight: 650; }
+.dobra[open] > summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--borda); }
+.texto { max-width: 88ch; font-size: 14.5px; line-height: 1.6; }
+.texto p { margin: 8px 0; }
+.texto .dica { font-size: 13px; }
+.texto div.m { margin: 10px 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden; }
+.texto div.m .katex-display { margin: 0; }
+.texto .katex { font-size: 1.06em; }
+
+.rodape { margin-top: 14px; color: var(--tinta-3); font-size: 12px; }
+.rodape a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rodape a:hover { color: var(--tinta-2); }
+
+/* Narrower screens: the plane of |u> goes under the plane of |v>, then everything in one column. */
+@media (max-width: 1180px) {
+  .topo { grid-template-columns: 340px minmax(0, 1fr); }
+  .topo > .controles { grid-row: 1 / 3; }
+}
+@media (max-width: 760px) {
+  .topo { grid-template-columns: minmax(0, 1fr); }
+  .topo > .controles { grid-row: auto; }
+  .plano canvas { height: min(88vw, 440px); }
+  h1 { font-size: 18px; }
+  .texto { font-size: 14px; }
+}
